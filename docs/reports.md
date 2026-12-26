@@ -7,7 +7,7 @@ as zero.
 
 ## What to check before sharing
 
-Reports include test modes, pad dimensions, device pixel ratio (DPR), hit radius,
+Reports include test modes, pad dimensions, device pixel ratio (DPR), visual viewport scale, hit radius,
 target positions, recorded landing positions and measurement summaries. A text
 test adds its fixed sample ID, lengths, difference position and edit counts.
 The report excludes raw input, screenshots, page URLs, timestamps, browser
@@ -25,7 +25,7 @@ horizontal error points right. Positive vertical error points down. A row with
 a target of (160, 80) and a landing at (163, 76) has Δx = +3, Δy = −4 and a
 distance of 5 px. With a radius of 5 px, this counts as a hit.
 
-A comparison requires two measured runs with identical width, height, DPR,
+A comparison requires two measured runs with identical width, height, DPR, visual viewport scale,
 radius and ordered targets. The report subtracts the baseline from the current
 run. A negative change in mean error means the new clicks landed closer on
 average. A positive change in hit count means more targets were hit. Check
@@ -43,7 +43,7 @@ Missing sections are `null`.
 
 | Field | Contents |
 | --- | --- |
-| `run`, `baseline` | Complete 5- or 9-target measurements. Each includes `mode`, `simulated`, `width`, `height`, `dpr`, `radius`, `rows` and `stats`. |
+| `run`, `baseline` | Complete 5- or 9-target measurements. Each includes `mode`, `simulated`, `width`, `height`, `dpr`, `zoom` (visual viewport scale, defaults to 1 when unavailable), `radius`, `rows` and `stats`. |
 | `rows[]` | Target `tx, ty`, landing `x, y`, signed differences `dx, dy` and Euclidean distance `error`. |
 | `comparison` | `meanDelta`, `hitsDelta` and `errorDeltas` in target order. Unavailable if geometry differs or either run is simulated. |
 | `typing` | Fixed sample `id` and aggregate `stats`. The first different code point uses one-based indexing and is `null` for an exact match. |

@@ -2,6 +2,8 @@
 
 Use a fixed sample to see what reached a browser text box. Try the same sample locally and through your remote desktop or computer-use agent. Keep the browser, OS input language and keyboard layout constant. Compare typing and paste in separate runs, and wait until any input method has committed the text.
 
+If all characters are lost, click **Record zero characters** while the box is empty. The initial blank box stays unmeasured until you do this.
+
 Use only the provided sample. The comparison result omits both input strings. The receiving page still handles any text you enter, and remote desktop software, browser extensions and input methods may see it.
 
 | Sample ID | What to look for |

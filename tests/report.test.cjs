@@ -46,7 +46,7 @@ test("no comparisons between different pads, layouts, target orders or radii", (
   const swapped = run();
   swapped.rows.reverse();
   for (const baseline of [run("manual", 9), swapped, { ...run(), width: 801 },
-    { ...run(), height: 401 }, { ...run(), dpr: 2 }, { ...run(), radius: 6 }]) {
+    { ...run(), height: 401 }, { ...run(), zoom: 1.5 }, { ...run(), dpr: 2 }, { ...run(), radius: 6 }]) {
     const input = { run: run("agent"), baseline };
     assert.equal(build(input).comparison, null);
     assert.ok(build(input).baseline);
@@ -103,7 +103,7 @@ test("reports use an allowlist at each nesting level and retain no input referen
 });
 
 test("malformed measurements do not become report text or invalid JSON numbers", () => {
-  for (const bad of [{ mode: "private" }, { dpr: NaN }, { height: Infinity },
+  for (const bad of [{ mode: "private" }, { dpr: NaN }, { zoom: 0 }, { height: Infinity },
     { width: "unknown" }, { radius: -1 }, { rows: run().rows.slice(1) },
     { stats: { ...run().stats, dx: "private" } }, { stats: { ...run().stats, sy: Infinity } }]) {
     assert.equal(build({ run: { ...run(), ...bad } }).run, null);

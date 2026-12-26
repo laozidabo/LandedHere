@@ -21,8 +21,8 @@
   // from events, form elements, labels, or the original application state.
   function projectRun(input) {
     if (!input?.stats || !Array.isArray(input.rows)) return null;
-    const { mode, width, height, dpr, radius } = input;
-    if (!modes.includes(mode) || ![width, height, dpr].every(positive)) return null;
+    const { mode, width, height, dpr, radius, zoom = 1 } = input;
+    if (!modes.includes(mode) || ![width, height, dpr, zoom].every(positive)) return null;
     if (!Number.isFinite(radius) || radius < 0) return null;
     const { mean, rms, max, median, dx, dy, hits, count: n, pattern,
       sx = null, sy = null, residual = null } = input.stats;
@@ -33,7 +33,7 @@
     const rows = Array.from(input.rows, row => measure(row ?? {}));
     if (rows.includes(null)) return null;
     return {
-      mode, simulated: mode.startsWith("demo-"), width, height, dpr, radius, rows,
+      mode, simulated: mode.startsWith("demo-"), width, height, dpr, zoom, radius, rows,
       stats: { mean, rms, max, median, dx, dy, hits, count: n,
         pattern: patterns.includes(pattern) ? pattern : "unclear", sx, sy, residual }
     };
@@ -54,7 +54,7 @@
 
   function compare(run, baseline) {
     if (!run || !baseline || run.simulated || baseline.simulated) return null;
-    if (["width", "height", "dpr", "radius"].some(k => run[k] !== baseline[k])) return null;
+    if (["width", "height", "dpr", "zoom", "radius"].some(k => run[k] !== baseline[k])) return null;
     if (run.rows.length !== baseline.rows.length ||
         run.rows.some(({ tx, ty }, i) => tx !== baseline.rows[i].tx || ty !== baseline.rows[i].ty)) {
       return null;
@@ -79,11 +79,11 @@
   const signed = value => (decimal(value) > 0 ? "+" : "") + decimal(value);
 
   function renderRun(title, run, comparison) {
-    const { mode, simulated, width, height, dpr, radius, rows, stats: s } = run;
+    const { mode, simulated, width, height, dpr, zoom, radius, rows, stats: s } = run;
     const lines = [
       "### " + title + " · " + mode + (simulated ? " · SIMULATED" : ""),
       "",
-      `Pad ${decimal(width)} × ${decimal(height)} CSS px · DPR ${decimal(dpr)} · radius ${decimal(radius)} px`,
+      `Pad ${decimal(width)} × ${decimal(height)} CSS px · DPR ${decimal(dpr)} · viewport scale ${decimal(zoom)} · radius ${decimal(radius)} px`,
       "",
       `**${s.hits}/${s.count} hits** · mean ${decimal(s.mean)} px · median ${decimal(s.median)} px · RMS ${decimal(s.rms)} px · max ${decimal(s.max)} px`,
       "",
