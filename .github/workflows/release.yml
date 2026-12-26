@@ -1,0 +1,46 @@
+name: Publish release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'laozidabo/LandedHere'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check the bundle, version and unit tests
+        run: |
+          set -euo pipefail
+          python3 build.py --check
+          node --test tests/*.test.cjs
+          version="$(node -p 'require("./src/report.js").build().version')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          grep -Fq ">v${version}<" index.html
+          test -s "docs/releases/v${version}.md"
+          echo "TAG=v${version}" >> "$GITHUB_ENV"
+          cp index.html LandedHere.html
+          sha256sum LandedHere.html > SHA256SUMS
+      - name: Publish this commit and check the downloaded bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" LandedHere.html SHA256SUMS --target "$GITHUB_SHA" \
+            --title "LandedHere $TAG" --notes-file "docs/releases/$TAG.md"
+          gh release download "$TAG" --dir verify
+          cmp index.html verify/LandedHere.html
+          cmp SHA256SUMS verify/SHA256SUMS
+          cd verify
+          sha256sum --check SHA256SUMS

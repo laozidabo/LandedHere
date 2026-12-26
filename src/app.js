@@ -94,7 +94,7 @@
   const n = () => Number($("layout").value);
   const radius = () => Number($("radius").value);
   const fmt = x => x.toFixed(1);
-  const sign = x => (x > 0 ? "+" : "") + fmt(x);
+  const sign = x => Number(fmt(x)) === 0 ? "0.0" : (x > 0 ? "+" : "") + fmt(x);
   const demo = () => phase === "demo";
   const busy = () => phase === "running";
   const size = () => {

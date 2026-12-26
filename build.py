@@ -18,7 +18,10 @@ def assemble():
         if re.search(r"</(?:script|style)\b", data, flags=re.I):
             raise ValueError(f"Unexpected end tag in {name}")
         template = template.replace(token, data.rstrip())
-    return template.encode("utf-8")
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    if "--" in license_text:
+        raise ValueError("License text contains an HTML comment delimiter")
+    return template.replace("</html>", "<!--\n" + license_text + "-->\n</html>").encode("utf-8")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
